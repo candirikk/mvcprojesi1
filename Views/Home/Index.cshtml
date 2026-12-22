@@ -1,0 +1,135 @@
+﻿@model mvcprojesi1.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<div class="p-4 p-md-5 mb-4 rounded-3 bg-dark text-white">
+    <div class="container-fluid py-2">
+        <h1 class="display-6 fw-bold">Araç Servis Yönetim Sistemi</h1>
+        <p class="col-md-8 fs-6 text-light opacity-75">
+            İş emirlerini, servis kategorilerini, durum akışlarını ve kullanıcı yetkilerini tek panelden yönetin.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a class="btn btn-primary" asp-controller="IsEmirleri" asp-action="Index">
+                İş Emirlerine Git
+            </a>
+            @if (User.IsInRole("Yönetici"))
+            {
+                <a class="btn btn-outline-light" asp-controller="IsEmirleri" asp-action="Create">
+                    Yeni İş Emri Ekle
+                </a>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Özet İstatistik Kartları -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted small">Toplam İş Emri</div>
+                <div class="fs-3 fw-bold">@Model.ToplamIsEmri</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted small">Servis Kategorisi</div>
+                <div class="fs-3 fw-bold">@Model.AktifKategoriSayisi</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted small">Kayıtlı Kullanıcı</div>
+                <div class="fs-3 fw-bold">@Model.KayitliKullaniciSayisi</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <div class="text-muted small">Toplam Tutar</div>
+                <div class="fs-3 fw-bold">@Model.ToplamCiro.ToString("N2") ₺</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modül Yönlendirme Kartları -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title">İş Emirleri Modülü</h5>
+                <p class="card-text text-muted">
+                    Araç bakım/onarım kayıtlarını arayın, kategori ve duruma göre filtreleyin.
+                </p>
+                <div class="mt-auto d-flex gap-2">
+                    <a class="btn btn-sm btn-primary" asp-controller="IsEmirleri" asp-action="Index">Listele</a>
+                    @if (User.IsInRole("Yönetici"))
+                    {
+                        <a class="btn btn-sm btn-outline-primary" asp-controller="IsEmirleri" asp-action="Create">Yeni Ekle</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (User.IsInRole("Yönetici"))
+    {
+        <div class="col-md-6">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">Kullanıcı ve Rol Yönetimi</h5>
+                    <p class="card-text text-muted">
+                        Kayıtlı kullanıcıların rollerini görüntüleyin ve yönetici/üye atamalarını yapın.
+                    </p>
+                    <div class="mt-auto">
+                        <a class="btn btn-sm btn-dark" asp-controller="RolYonetimi" asp-action="Index">Panele Git</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Son 5 İş Emri -->
+<div class="card shadow-sm">
+    <div class="card-header bg-white fw-semibold">Son Eklenen 5 İş Emri</div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Kategori</th>
+                    <th>Durum</th>
+                    <th class="text-end">Toplam</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.SonIsEmirleri.Any())
+                {
+                    foreach (var item in Model.SonIsEmirleri)
+                    {
+                        <tr>
+                            <td>@item.Id</td>
+                            <td>@item.ServisKategorisi?.KategoriAdi</td>
+                            <td>@item.ServisDurumu?.DurumAdi</td>
+                            <td class="text-end">@item.ToplamTutar.ToString("N2") ₺</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-3">Henüz iş emri kaydı yok.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

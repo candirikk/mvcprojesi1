@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+.vscode/
+packages/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates

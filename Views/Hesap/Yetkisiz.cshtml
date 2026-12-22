@@ -1,0 +1,9 @@
+﻿@{
+    ViewData["Title"] = "Yetkisiz Erişim";
+}
+
+<div class="alert alert-warning mt-3">
+    <h4>Yetkiniz Bulunmuyor</h4>
+    <p>Bu işlemi gerçekleştirmek için <strong>Yönetici</strong> yetkisine sahip olmanız gerekir.</p>
+    <a asp-controller="IsEmirleri" asp-action="Index" class="btn btn-secondary">İş Emirlerine Dön</a>
+</div>

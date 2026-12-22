@@ -1,0 +1,102 @@
+﻿@model mvcprojesi1.Models.IsEmri
+@{
+    ViewData["Title"] = "İş Emri Düzenle";
+}
+
+<h2 class="mb-3">İş Emri Düzenle</h2>
+
+<form asp-action="Edit" method="post" class="card card-body shadow-sm">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="Plaka" class="form-label"></label>
+            <input asp-for="Plaka" class="form-control" />
+            <span asp-validation-for="Plaka" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="AracModeli" class="form-label"></label>
+            <input asp-for="AracModeli" class="form-control" />
+            <span asp-validation-for="AracModeli" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="ServisKategorisiId" class="form-label">Servis Kategorisi</label>
+            <select asp-for="ServisKategorisiId" asp-items="ViewBag.ServisKategorisiId" class="form-select">
+                <option value="">-- Kategori Seçiniz --</option>
+            </select>
+            <span asp-validation-for="ServisKategorisiId" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="ServisDurumuId" class="form-label">Servis Durumu</label>
+            <select asp-for="ServisDurumuId" asp-items="ViewBag.ServisDurumuId" class="form-select">
+                <option value="">-- Durum Seçiniz --</option>
+            </select>
+            <span asp-validation-for="ServisDurumuId" class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            <label asp-for="IslemAciklamasi" class="form-label">Yapılan İşlem</label>
+            <textarea asp-for="IslemAciklamasi" rows="3" class="form-control"></textarea>
+            <span asp-validation-for="IslemAciklamasi" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="ParcaTutari" class="form-label"></label>
+            <input asp-for="ParcaTutari" type="number" step="0.01" class="form-control" />
+            <span asp-validation-for="ParcaTutari" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="IscilikTutari" class="form-label"></label>
+            <input asp-for="IscilikTutari" type="number" step="0.01" class="form-control" />
+            <span asp-validation-for="IscilikTutari" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="ToplamTutar" class="form-label"></label>
+            <input asp-for="ToplamTutar" type="number" step="0.01" class="form-control bg-light" readonly />
+            <span asp-validation-for="ToplamTutar" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="Durum" class="form-label"></label>
+            <input asp-for="Durum" class="form-control" />
+            <span asp-validation-for="Durum" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Güncelle</button>
+        <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+    </div>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        (function () {
+            const parca = document.getElementById("ParcaTutari");
+            const iscilik = document.getElementById("IscilikTutari");
+            const toplam = document.getElementById("ToplamTutar");
+
+            function hesapla() {
+                const p = parseFloat(parca?.value) || 0;
+                const i = parseFloat(iscilik?.value) || 0;
+                if (toplam) {
+                    toplam.value = (p + i).toFixed(2);
+                }
+            }
+
+            parca?.addEventListener("input", hesapla);
+            iscilik?.addEventListener("input", hesapla);
+            hesapla();
+        })();
+    </script>
+}

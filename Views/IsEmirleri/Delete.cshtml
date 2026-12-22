@@ -1,0 +1,29 @@
+﻿@model mvcprojesi1.Models.IsEmri
+
+@{
+    ViewData["Title"] = "İş Emri Sil";
+}
+
+<h2>İş Emrini Sil</h2>
+<hr />
+<p>Bu iş emrini silmek istediğine emin misin?</p>
+
+<dl class="row">
+    <dt class="col-sm-3">Plaka</dt>
+    <dd class="col-sm-9">@Model.Plaka</dd>
+
+    <dt class="col-sm-3">Araç Modeli</dt>
+    <dd class="col-sm-9">@Model.AracModeli</dd>
+
+    <dt class="col-sm-3">İşlem Açıklaması</dt>
+    <dd class="col-sm-9">@Model.IslemAciklamasi</dd>
+
+    <dt class="col-sm-3">Toplam Fatura (₺)</dt>
+    <dd class="col-sm-9">@Model.ToplamTutar.ToString("N2")</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>

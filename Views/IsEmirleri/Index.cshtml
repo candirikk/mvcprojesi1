@@ -1,0 +1,155 @@
+﻿@model IEnumerable<mvcprojesi1.Models.IsEmri>
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "İş Emirleri";
+    var yoneticiMi = User.IsInRole("Yönetici");
+    var seciliKategori = ViewBag.KategoriId?.ToString();
+    var seciliDurum = ViewBag.DurumId?.ToString();
+    var siralama = ViewBag.Siralama as string ?? "";
+
+    var kategoriItems = new List<SelectListItem>();
+    if (ViewBag.Kategoriler is IEnumerable<SelectListItem> kList)
+    {
+        try { kategoriItems = kList.ToList(); } catch { }
+    }
+
+    var durumItems = new List<SelectListItem>();
+    if (ViewBag.Durumlar is IEnumerable<SelectListItem> dList)
+    {
+        try { durumItems = dList.ToList(); } catch { }
+    }
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">İş Emirleri</h2>
+    <div class="d-flex gap-2">
+        @if (yoneticiMi)
+        {
+            <a asp-action="CopKutusu" class="btn btn-outline-secondary">Çöp Kutusu</a>
+            <a asp-action="ExcelRapor" class="btn btn-outline-success">Rapor İndir (Excel)</a>
+        }
+        else
+        {
+            <a asp-action="Create" class="btn btn-primary">Yeni İş Emri</a>
+        }
+    </div>
+</div>
+
+@if (TempData["Basari"] != null)
+{
+    <div class="alert alert-success">@TempData["Basari"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<form method="get" asp-action="Index" class="card card-body shadow-sm mb-3">
+    <div class="row g-2">
+        <div class="col-md-3">
+            <input type="text" name="arama" value="@ViewBag.Arama" class="form-control" placeholder="Plaka, model veya açıklama..." />
+        </div>
+        <div class="col-md-2">
+            <select name="kategoriId" class="form-select">
+                <option value="">Tüm Kategoriler</option>
+                @foreach (var k in kategoriItems)
+                {
+                    if (k.Value == seciliKategori)
+                    {
+                        <option value="@k.Value" selected="selected">@k.Text</option>
+                    }
+                    else
+                    {
+                        <option value="@k.Value">@k.Text</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="durumId" class="form-select">
+                <option value="">Tüm Durumlar</option>
+                @foreach (var d in durumItems)
+                {
+                    if (d.Value == seciliDurum)
+                    {
+                        <option value="@d.Value" selected="selected">@d.Text</option>
+                    }
+                    else
+                    {
+                        <option value="@d.Value">@d.Text</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="siralama" class="form-select">
+                <option value="" selected="@(string.IsNullOrEmpty(siralama))">En Yeni</option>
+                <option value="plaka" selected="@(siralama == "plaka")">Plaka (A-Z)</option>
+                <option value="tutar_asc" selected="@(siralama == "tutar_asc")">Tutar (Artan)</option>
+                <option value="tutar_desc" selected="@(siralama == "tutar_desc")">Tutar (Azalan)</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary w-100">Filtrele</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Sıfırla</a>
+        </div>
+    </div>
+</form>
+
+<div class="table-responsive card shadow-sm">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Plaka</th>
+                <th>Araç Modeli</th>
+                <th>Kategori</th>
+                <th>Durum</th>
+                <th>Toplam Tutar</th>
+                <th>Dekont</th>
+                <th class="text-end">İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">Kayıt bulunamadı.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@item.Plaka</td>
+                        <td>@item.AracModeli</td>
+                        <td>@(item.ServisKategorisi?.KategoriAdi ?? "-")</td>
+                        <td>@(item.ServisDurumu?.DurumAdi ?? item.Durum ?? "-")</td>
+                        <td>@item.ToplamTutar.ToString("N2") ₺</td>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(item.DekontYolu))
+                            {
+                                <a href="@item.DekontYolu" target="_blank" class="btn btn-sm btn-outline-success">Görüntüle</a>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Yok</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info">Detay</a>
+                                @if (yoneticiMi)
+                                {
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning">Düzenle</a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

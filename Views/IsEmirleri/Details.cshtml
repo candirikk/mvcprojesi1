@@ -1,0 +1,97 @@
+﻿@model mvcprojesi1.Models.IsEmri
+
+@{
+    ViewData["Title"] = "İş Emri Detayı";
+    var yoneticiMi = User.IsInRole("Yönetici");
+    var durumMetni = Model.ServisDurumu?.DurumAdi ?? Model.Durum ?? "-";
+    var tamamlandiMi = durumMetni.ToLowerInvariant().Contains("tamam") || durumMetni.ToLowerInvariant().Contains("bit");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">İş Emri Detayı</h2>
+    <div class="d-flex gap-2">
+        @if (yoneticiMi)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Düzenle</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+    </div>
+</div>
+
+@if (TempData["Basari"] != null)
+{
+    <div class="alert alert-success">@TempData["Basari"]</div>
+}
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Plaka</dt>
+            <dd class="col-sm-9">@Model.Plaka</dd>
+
+            <dt class="col-sm-3">Araç Modeli</dt>
+            <dd class="col-sm-9">@Model.AracModeli</dd>
+
+            <dt class="col-sm-3">Kategori</dt>
+            <dd class="col-sm-9">@(Model.ServisKategorisi?.KategoriAdi ?? "-")</dd>
+
+            <dt class="col-sm-3">Durum</dt>
+            <dd class="col-sm-9">@durumMetni</dd>
+
+            <dt class="col-sm-3">Açıklama</dt>
+            <dd class="col-sm-9">@(Model.IslemAciklamasi ?? "-")</dd>
+
+            @if (yoneticiMi)
+            {
+                <dt class="col-sm-3">Parça Tutarı</dt>
+                <dd class="col-sm-9">@Model.ParcaTutari.ToString("N2") ₺</dd>
+
+                <dt class="col-sm-3">İşçilik Tutarı</dt>
+                <dd class="col-sm-9">@Model.IscilikTutari.ToString("N2") ₺</dd>
+            }
+
+            <dt class="col-sm-3">Toplam Tutar</dt>
+            <dd class="col-sm-9 fw-bold">@Model.ToplamTutar.ToString("N2") ₺</dd>
+
+            <dt class="col-sm-3">Dekont</dt>
+            <dd class="col-sm-9">
+                @if (!string.IsNullOrWhiteSpace(Model.DekontYolu))
+                {
+                    <a href="@Model.DekontYolu" target="_blank" class="btn btn-sm btn-success">Dekontu Görüntüle</a>
+                }
+                else
+                {
+                    <span class="text-muted">Henüz dekont yüklenmemiş.</span>
+                }
+            </dd>
+        </dl>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header fw-semibold">Dekont Yükle</div>
+    <div class="card-body">
+        @if (!tamamlandiMi)
+        {
+            <div class="alert alert-info mb-0">
+                Dekont yükleme yalnızca iş emri <strong>Tamamlandı</strong> durumuna geçtiğinde açılır.
+            </div>
+        }
+        else
+        {
+            <form asp-action="DekontYukle" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="row g-2 align-items-center">
+                @Html.AntiForgeryToken()
+                <div class="col-md-8">
+                    <input type="file" name="dekontDosyasi" accept=".pdf,.jpg,.jpeg,.png" class="form-control" required />
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary w-100">Dekontu Yükle</button>
+                </div>
+            </form>
+        }
+    </div>
+</div>
