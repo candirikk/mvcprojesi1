@@ -49,6 +49,7 @@ namespace mvcprojesi1.Controllers
                 sorgu = sorgu.Where(i =>
                     i.Plaka.Contains(arama) ||
                     i.AracModeli.Contains(arama) ||
+                    (i.TalepAciklamasi != null && i.TalepAciklamasi.Contains(arama)) ||
                     (i.IslemAciklamasi != null && i.IslemAciklamasi.Contains(arama)));
             }
 
@@ -117,13 +118,23 @@ namespace mvcprojesi1.Controllers
         }
 
         // GET: IsEmirleri/ExcelRapor
-        [Authorize(Roles = "Yönetici")]
         public async Task<IActionResult> ExcelRapor()
         {
-            var kayitlar = await _context.IsEmirleri
+            var sorgu = _context.IsEmirleri
                 .Include(i => i.ServisKategorisi)
                 .Include(i => i.ServisDurumu)
                 .Where(i => !i.IsDeleted)
+                .AsQueryable();
+
+            if (!YoneticiMi)
+            {
+                if (string.IsNullOrEmpty(AktifKullaniciId))
+                    return Forbid();
+
+                sorgu = sorgu.Where(i => i.KullaniciId == AktifKullaniciId);
+            }
+
+            var kayitlar = await sorgu
                 .OrderByDescending(i => i.Id)
                 .ToListAsync();
 
@@ -151,17 +162,21 @@ namespace mvcprojesi1.Controllers
             sb.AppendLine();
 
             sb.AppendLine("IS EMRI DETAYLARI");
-            sb.AppendLine("Id;Plaka;Arac Modeli;Kategori;Durum;Parca Tutari;Iscilik Tutari;Toplam Tutar;Dekont");
+            sb.AppendLine("Id;Plaka;Arac Modeli;Kategori;Durum;Talep Aciklamasi;Yapilan Islem;Parca Tutari;Iscilik Tutari;Toplam Tutar;Dekont");
             foreach (var item in kayitlar)
             {
                 var kategori = item.ServisKategorisi?.KategoriAdi ?? "-";
                 var durum = item.ServisDurumu?.DurumAdi ?? item.Durum ?? "-";
                 var dekont = string.IsNullOrWhiteSpace(item.DekontYolu) ? "Yok" : "Var";
-                sb.AppendLine($"{item.Id};{Csv(item.Plaka)};{Csv(item.AracModeli)};{Csv(kategori)};{Csv(durum)};{item.ParcaTutari:0.00};{item.IscilikTutari:0.00};{item.ToplamTutar:0.00};{dekont}");
+                sb.AppendLine($"{item.Id};{Csv(item.Plaka)};{Csv(item.AracModeli)};{Csv(kategori)};{Csv(durum)};{Csv(item.TalepAciklamasi)};{Csv(item.IslemAciklamasi)};{item.ParcaTutari:0.00};{item.IscilikTutari:0.00};{item.ToplamTutar:0.00};{dekont}");
             }
 
             var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
-            return File(bytes, "text/csv; charset=utf-8", $"servis_raporu_{DateTime.Now:yyyyMMdd_HHmm}.csv");
+            var dosyaAdi = YoneticiMi
+                ? $"servis_raporu_{DateTime.Now:yyyyMMdd_HHmm}.csv"
+                : $"arac_gecmisim_{DateTime.Now:yyyyMMdd_HHmm}.csv";
+
+            return File(bytes, "text/csv; charset=utf-8", dosyaAdi);
         }
 
         // GET: IsEmirleri/Details/5
@@ -196,6 +211,7 @@ namespace mvcprojesi1.Controllers
             if (YoneticiMi) return Forbid();
 
             isEmri.KullaniciId = AktifKullaniciId;
+            isEmri.IslemAciklamasi = null;
             isEmri.IsDeleted = false;
             isEmri.DeletedAt = null;
             isEmri.ParcaTutari = 0;
@@ -258,6 +274,7 @@ namespace mvcprojesi1.Controllers
             if (mevcut == null) return NotFound();
 
             isEmri.KullaniciId = mevcut.KullaniciId;
+            isEmri.TalepAciklamasi = mevcut.TalepAciklamasi;
             isEmri.DekontYolu = mevcut.DekontYolu;
             isEmri.IsDeleted = false;
             isEmri.DeletedAt = null;
@@ -268,6 +285,7 @@ namespace mvcprojesi1.Controllers
 
             ModelState.Remove(nameof(IsEmri.ToplamTutar));
             ModelState.Remove(nameof(IsEmri.KullaniciId));
+            ModelState.Remove(nameof(IsEmri.TalepAciklamasi));
             ModelState.Remove(nameof(IsEmri.DekontYolu));
 
             if (ModelState.IsValid)

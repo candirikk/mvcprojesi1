@@ -40,8 +40,13 @@
         </div>
 
         <div class="col-12">
+            <label class="form-label">Arıza / Talep Açıklaması</label>
+            <textarea rows="2" class="form-control bg-light" readonly>@(Model.TalepAciklamasi ?? "-")</textarea>
+        </div>
+
+        <div class="col-12">
             <label asp-for="IslemAciklamasi" class="form-label">Yapılan İşlem</label>
-            <textarea asp-for="IslemAciklamasi" rows="3" class="form-control"></textarea>
+            <textarea asp-for="IslemAciklamasi" rows="3" class="form-control" placeholder="Serviste yapılan işlemleri yazın..."></textarea>
             <span asp-validation-for="IslemAciklamasi" class="text-danger"></span>
         </div>
 

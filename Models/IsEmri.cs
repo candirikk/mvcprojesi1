@@ -15,7 +15,10 @@ namespace mvcprojesi1.Models
         [Display(Name = "Araç Modeli")]
         public string AracModeli { get; set; } = string.Empty;
 
-        [Display(Name = "İşlem Açıklaması")]
+        [Display(Name = "Arıza / Talep Açıklaması")]
+        public string? TalepAciklamasi { get; set; }
+
+        [Display(Name = "Yapılan İşlem")]
         public string? IslemAciklamasi { get; set; }
 
         [Display(Name = "Durum")]
